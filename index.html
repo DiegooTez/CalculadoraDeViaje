@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- CONFIGURACIÓN DE ICONO PARA EL CELULAR -->
+    <link rel="apple-touch-icon" href="foto1.jpg">
+    <link rel="icon" type="image/jpeg" href="foto1.jpg">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ArgenCalc">
+	<link rel="apple-touch-icon" href="icon.png">
+
+	<link rel="icon" type="image/png" href="icon.png">
+
+    <title>Calculadora de Viaje - Conversor Offline</title>
+    <style>
+        :root {
+            --primary: #0081c9;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px; /* Un poco más ancho para albergar fuentes grandes */
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-top: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2rem; /* Aumentado para mejor visión */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 800;
+        }
+
+        .mini-flag {
+            width: 30px; /* Más grande y clara */
+            height: auto;
+            border-radius: 4px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+            margin-bottom: 10px;
+        }
+
+        .currency-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn-toggle {
+            flex: 1;
+            padding: 18px 10px;
+            border: 2px solid #f0f0f0;
+            border-radius: 20px;
+            background: #fafafa;
+            font-weight: 800;
+            font-size: 1.2rem; /* Más legible */
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #888;
+        }
+
+        .btn-toggle .btn-flag {
+            width: 50px; /* Más grande */
+            height: 34px;
+            border-radius: 5px;
+            overflow: hidden;
+            pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+
+        .btn-toggle.active {
+            background: #fff;
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 8px 20px rgba(0,129,201,0.15);
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .swap-btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0 20px 0;
+        }
+
+        .btn-swap {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 60px; /* Más grande para fácil acceso */
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 15px rgba(0,129,201,0.3);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem; /* Más grande */
+            font-weight: 800;
+            color: #444;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 20px 15px 20px 85px;
+            font-size: 2.5rem; /* Números gigantes para la suegra */
+            font-weight: 900;
+            border: 2px solid #eee;
+            border-radius: 22px;
+            outline: none;
+            color: var(--text);
+            background: #fff;
+        }
+
+        .flag-icon-input {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #f0faff 0%, #e6f4ff 100%);
+            padding: 30px 20px;
+            border-radius: 25px;
+            text-align: center;
+            border: 2px solid #bde0ff;
+        }
+
+        .result-label {
+            font-size: 1.1rem; /* Más grande */
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .result-value {
+            font-size: 3.5rem; /* Resultado muy grande y claro */
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -2px;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 1rem;
+            text-decoration: underline;
+            padding: 15px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #settings-panel {
+            display: none;
+            margin-top: 15px;
+            border-top: 2px solid #f8f8f8;
+            padding-top: 25px;
+        }
+
+        .rate-edit {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .rate-edit .flag-mini { width: 40px; }
+        .rate-edit input { padding: 15px; font-size: 1.4rem; border-radius: 12px; border: 2px solid #eee; width: 100%; font-weight: 800; }
+
+        /* Footer en una sola línea */
+        .footer {
+            margin-top: auto;
+            padding: 25px 0;
+            display: flex;
+            flex-direction: row; /* Cambio a fila */
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            flex-wrap: nowrap;
+        }
+
+        .footer-text { 
+            font-size: 1rem; 
+            color: #777; 
+            font-weight: 700; 
+            white-space: nowrap; 
+        }
+
+        .footer-logo { 
+            width: 85px; /* Tamaño equilibrado para la línea */
+            height: auto; 
+            opacity: 0.8; 
+        }
+
+        .heart { color: #e74c3c; }
+
+    </style>
+</head>
+<body>
+
+<!-- Definiciones de banderas SVG -->
+<svg style="display:none">
+    <symbol id="flag-br" viewBox="0 0 720 504">
+        <rect width="720" height="504" fill="#009b3a"/>
+        <path d="M360 36L684 252 360 468 36 252z" fill="#fedf00"/>
+        <circle cx="360" cy="252" r="117" fill="#002776"/>
+        <path d="M243 252c0 64.6 52.4 117 117 117s117-52.4 117-117" fill="none" stroke="#fff" stroke-width="15"/>
+    </symbol>
+    <symbol id="flag-us" viewBox="0 0 741 390">
+        <rect width="741" height="390" fill="#bf0a30"/>
+        <path d="M0 30h741M0 90h741M0 150h741M0 210h741M0 270h741M0 330h741" stroke="#fff" stroke-width="30"/>
+        <rect width="296" height="210" fill="#002868"/>
+    </symbol>
+    <symbol id="flag-ar" viewBox="0 0 144 90">
+        <rect width="144" height="90" fill="#74acdf"/>
+        <rect y="30" width="144" height="30" fill="#fff"/>
+        <circle cx="72" cy="45" r="10" fill="#f6b40e"/>
+    </symbol>
+    <!-- Logo IARGENT corregido con letra T y mayor ancho -->
+    <symbol id="logo-iargent" viewBox="0 0 500 120">
+        <rect x="10" y="40" width="70" height="60" rx="15" fill="#2c3e50"/>
+        <circle cx="30" cy="70" r="8" fill="#ecf0f1"/>
+        <circle cx="60" cy="70" r="8" fill="#ecf0f1"/>
+        <rect x="40" y="20" width="10" height="25" fill="#2c3e50"/>
+        <circle cx="45" cy="20" r="6" fill="#2c3e50"/>
+        <rect x="80" y="10" width="60" height="40" rx="10" fill="#27ae60"/>
+        <path d="M100 50 L110 60 L120 50 Z" fill="#27ae60"/>
+        <text x="150" y="90" font-family="Arial Black, sans-serif" font-size="65" font-weight="900">
+            <tspan fill="#34495e">IA</tspan><tspan fill="#f1c40f">R</tspan><tspan fill="#2980b9">G</tspan><tspan fill="#e67e22">E</tspan><tspan fill="#d35400">N</tspan><tspan fill="#c0392b">T</tspan>
+        </text>
+    </symbol>
+</svg>
+
+<div class="container">
+    <header>
+        <h1>
+            <svg class="mini-flag" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+            Calculadora de viaje
+        </h1>
+    </header>
+
+    <div class="card">
+        <!-- Selector de Moneda -->
+        <div class="currency-selector">
+            <button class="btn-toggle active" onclick="setCurrency('BRL')" id="btn-brl">
+                <div class="btn-flag"><svg viewBox="0 0 720 504"><use href="#flag-br"/></svg></div>
+                <span>REAL</span>
+            </button>
+            <button class="btn-toggle" onclick="setCurrency('USD')" id="btn-usd">
+                <div class="btn-flag"><svg viewBox="0 0 741 390"><use href="#flag-us"/></svg></div>
+                <span>USD</span>
+            </button>
+        </div>
+
+        <!-- Entrada -->
+        <div class="input-group">
+            <label id="input-label">
+                <div class="mini-flag" id="label-flag">
+                    <svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>
+                </div> 
+                <span id="label-text">Monto en Reales</span>
+            </label>
+            <div class="input-wrapper">
+                <div class="flag-icon-input" id="input-flag-icon">
+                    <svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>
+                </div>
+                <input type="number" id="amount" placeholder="0.00" inputmode="decimal" oninput="calculate()">
+            </div>
+        </div>
+
+        <!-- Botón Invertir -->
+        <div class="swap-btn-container">
+            <button class="btn-swap" onclick="swapDirection()" title="Invertir sentido">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/></svg>
+            </button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-container">
+            <div class="result-label" id="result-label">
+                <svg class="mini-flag" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+                <span id="result-text" style="margin: 0 12px">PESOS ARGENTINOS</span>
+                <svg class="mini-flag" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+            </div>
+            <div class="result-value" id="result">$ 0</div>
+        </div>
+
+        <button class="settings-btn" onclick="toggleSettings()">⚙️ Ajustar Cotizaciones</button>
+
+        <div id="settings-panel">
+            <div class="rate-edit">
+                <div class="flag-mini" style="width:40px"><svg viewBox="0 0 720 504"><use href="#flag-br"/></svg></div>
+                <span style="font-weight:800; font-size: 1.2rem;">1 BRL = $</span>
+                <input type="number" id="rate-brl" value="274" oninput="saveRates()">
+            </div>
+            <div class="rate-edit">
+                <div class="flag-mini" style="width:40px"><svg viewBox="0 0 741 390"><use href="#flag-us"/></svg></div>
+                <span style="font-weight:800; font-size: 1.2rem;">1 USD = $</span>
+                <input type="number" id="rate-usd" value="1400" oninput="saveRates()">
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-text">Para mi esposa y mi suegra. <span class="heart">♥</span> por</div>
+        <svg class="footer-logo"><use href="#logo-iargent"/></svg>
+    </div>
+</div>
+
+<script>
+    let currentCurrency = 'BRL';
+    let isInverse = false;
+    let rates = { USD: 1400, BRL: 274 };
+
+    const flags = {
+        BRL: '<svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>',
+        USD: '<svg viewBox="0 0 741 390"><use href="#flag-us"/></svg>',
+        ARS: '<svg viewBox="0 0 144 90"><use href="#flag-ar"/></svg>'
+    };
+
+    window.onload = function() {
+        const savedRates = localStorage.getItem('argenCalcRates');
+        if (savedRates) {
+            rates = JSON.parse(savedRates);
+            document.getElementById('rate-usd').value = rates.USD;
+            document.getElementById('rate-brl').value = rates.BRL;
+        }
+        updateUI();
+    }
+
+    function setCurrency(cur) {
+        currentCurrency = cur;
+        document.getElementById('btn-usd').classList.toggle('active', cur === 'USD');
+        document.getElementById('btn-brl').classList.toggle('active', cur === 'BRL');
+        updateUI();
+    }
+
+    function swapDirection() {
+        isInverse = !isInverse;
+        updateUI();
+    }
+
+    function updateUI() {
+        const sourceFlag = isInverse ? flags.ARS : flags[currentCurrency];
+        const targetFlag = isInverse ? flags[currentCurrency] : flags.ARS;
+        const sourceName = isInverse ? 'Pesos' : (currentCurrency === 'USD' ? 'Dólares' : 'Reales');
+        const targetName = isInverse ? (currentCurrency === 'USD' ? 'DOLARES' : 'REALES') : 'PESOS ARGENTINOS';
+
+        document.getElementById('label-flag').innerHTML = sourceFlag;
+        document.getElementById('label-text').innerText = 'Monto en ' + sourceName;
+        document.getElementById('input-flag-icon').innerHTML = sourceFlag;
+        
+        document.getElementById('result-label').innerHTML = `
+            <div class="mini-flag">${targetFlag}</div>
+            <span style="margin: 0 12px">${targetName}</span>
+            <div class="mini-flag">${targetFlag}</div>
+        `;
+        
+        calculate();
+    }
+
+    function calculate() {
+        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const rate = rates[currentCurrency];
+        let total = 0;
+        let prefix = '$ ';
+
+        if (isInverse) {
+            total = rate > 0 ? amount / rate : 0;
+            prefix = '';
+        } else {
+            total = amount * rate;
+        }
+
+        const formatted = isInverse 
+            ? total.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : Math.round(total).toLocaleString('es-AR');
+
+        document.getElementById('result').innerText = prefix + formatted + (isInverse ? ' ' + currentCurrency : '');
+    }
+
+    function saveRates() {
+        rates.USD = parseFloat(document.getElementById('rate-usd').value) || 0;
+        rates.BRL = parseFloat(document.getElementById('rate-brl').value) || 0;
+        localStorage.setItem('argenCalcRates', JSON.stringify(rates));
+        calculate();
+    }
+
+    function toggleSettings() {
+        const panel = document.getElementById('settings-panel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+
+</body>
+</html>
